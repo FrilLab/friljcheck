@@ -1,0 +1,10 @@
+# Copy to friljcheck.toml at your project root to activate.
+[project]
+java-release = 21
+warnings-as-errors = true
+
+[rules]
+# Security findings are normally contextual warnings.
+# Configure policy explicitly if the project's threat model requires blocking.
+# SPRSEC001 = "error"
+# JAVA001 = "warning"
