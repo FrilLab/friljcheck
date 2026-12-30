@@ -24,7 +24,7 @@ FrilJCheck is a Java developer tool, not a JVM, new language, build system, or S
                  Finding -> text / JSON v1
 ```
 
-- `ProjectFiles`: deterministic discovery, UTF-8 reads, 4 MiB per-source bound, common generated/build directories and symbolic links excluded.
+- `ProjectFiles`: deterministic discovery, UTF-8 reads, 4 MiB per-source bound, common generated/build directories outside source trees and symbolic links excluded.
 - `JavaAnalyzer`: JDK compiler APIs (`JavacTask`, `Trees`); parse syntax, optionally attribute types with an explicit classpath. Does not emit bytes or run annotation processors. Compiler diagnostics always remain active. No user build script execution. The separate CI Spring fixture resolves pinned jars explicitly for compatibility testing; it does not start Spring.
 - `AstRules`: AST-based rule visitor, exact imported/fully qualified framework evidence, optional resolved symbols, contextual warnings.
 - `PropertyRules`: narrowly recognizes selected single-line Spring password property assignments without emitting secret values. Not a general properties/YAML parser.

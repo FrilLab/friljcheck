@@ -48,6 +48,7 @@ public final class TestSuite {
         Run check = run(root, "format", "--output=json");
         eq(1, check.exit, "format drift fails");
         contains(check.out, "\"ruleId\":\"FMT001\"", "format finding");
+        contains(check.out, "\"line\":1,\"column\":10", "format location at first changed whitespace");
         eq(raw, Files.readString(file), "check does not edit");
         Run write = run(root, "format", "--write");
         eq(0, write.exit, "format write succeeds");
@@ -141,6 +142,7 @@ public final class TestSuite {
         put(root, "application.properties", """
                 spring.datasource.password=fixture-property-value
                 spring.security.user.password=${APP_SECRET}
+                spring.mail.password=${MAIL_SECRET:fixture-fallback-value}
                 """);
         Run audit = run(root, "audit", "--output=json");
         eq(0, audit.exit, "context-dependent security warnings are nonblocking by default");
@@ -149,6 +151,9 @@ public final class TestSuite {
         }
         absent(audit.out, "fixture-placeholder-value", "credential redaction");
         absent(audit.out, "fixture-property-value", "property redaction");
+        absent(audit.out, "fixture-fallback-value", "fallback redaction");
+        contains(audit.out, "\"file\":\"application.properties\",\"line\":3", "literal property fallback detected");
+        absent(audit.out, "\"file\":\"application.properties\",\"line\":2", "external secret placeholder accepted");
         contains(audit.out, "\"dependencyAudit\":\"not-implemented\"", "coverage gap visible");
         eq(1, run(root, "audit", "--warnings-as-errors").exit, "security strict mode");
         put(root, "Unrelated.java", """
@@ -229,6 +234,10 @@ public final class TestSuite {
         Run scan = run(root, "check", "--output=json");
         eq(0, scan.exit, "build and git content skipped");
         contains(scan.out, "\"javaFiles\":1", "source count");
+        put(root, "src/main/java/build/Visible.java", "not java");
+        Run visible = run(root, "check");
+        eq(1, visible.exit, "legitimate source package named build is scanned");
+        contains(visible.out, "src/main/java/build/Visible.java", "source package not silently excluded");
         eq(2, run(root, "check", "missing").exit, "missing path is not a success");
         eq(0, run(root, "rules").exit, "rule catalogue");
         Path empty = root.resolve("empty");

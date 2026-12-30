@@ -121,7 +121,7 @@ public final class Main {
                 if (result.invalid().contains(source.display) || result.invalid().contains("<project>")) continue;
                 if (source.text.contains("\\u")) {
                     addFormat(findings, config, Rule.FORMAT_SKIPPED, source,
-                            "Unicode escape found; conservative formatter skipped this file.");
+                            "Unicode escape found; conservative formatter skipped this file.", source.text.indexOf("\\u"));
                     continue;
                 }
                 String normalized = SafeFormatter.normalize(source.text);
@@ -130,7 +130,7 @@ public final class Main {
                         writeAtomically(source, normalized);
                         updated++;
                     } else addFormat(findings, config, Rule.FORMAT, source,
-                            "Source does not match the safe whitespace policy.");
+                            "Source does not match the safe whitespace policy.", firstDifference(source.text, normalized));
                 }
             }
         }
@@ -178,10 +178,26 @@ public final class Main {
         return exit;
     }
 
-    private static void addFormat(List<Finding> findings, Config config, Rule rule, Source source, String message) {
+    private static int firstDifference(String before, String after) {
+        int limit = Math.min(before.length(), after.length());
+        int index = 0;
+        while (index < limit && before.charAt(index) == after.charAt(index)) index++;
+        return index;
+    }
+
+    private static void addFormat(List<Finding> findings, Config config, Rule rule, Source source, String message, int offset) {
         Rule.Severity severity = config.severity(rule);
+        long line = 1;
+        long column = 1;
+        for (int i = 0; i < offset; i++) {
+            char ch = source.text.charAt(i);
+            if (ch == '\r' || ch == '\n') {
+                if (ch != '\n' || i == 0 || source.text.charAt(i - 1) != '\r') line++;
+                column = 1;
+            } else column++;
+        }
         if (severity != Rule.Severity.OFF) findings.add(new Finding(rule.id, rule.category, severity,
-                source.display, 1, 1, message, "Review the source or apply friljcheck format --write."));
+                source.display, line, column, message, "Review the source or apply friljcheck format --write."));
     }
 
     private static void writeAtomically(Source source, String updated) throws IOException {

@@ -13,7 +13,7 @@ All contextual rules have warning severity initially. Set `warnings-as-errors` o
 | JAVA005 | warning | Java | Constructed Throwable discarded; subtype evidence in compile mode, restricted fully qualified names in syntax mode. |
 | SEC001 | warning | Java | Legacy digest via MessageDigest; purpose matters. |
 | SEC002 | warning | Java | Legacy protocol via SSLContext. |
-| SEC003 | warning | Java / properties | Nonempty literal on credential-like variable or selected Spring password property. Literal value is not included in the finding. |
+| SEC003 | warning | Java / properties | Nonempty literal on credential-like variable or selected Spring password property, including simple nonempty placeholder fallback. Literal value is not included in the finding. |
 | SPR001 | warning | Spring transaction | Explicit/implicit same-class invocation of a method annotated with Spring's Transactional; overload and AspectJ limitations apply. |
 | SPR002 | warning | Spring transaction | Private method annotated with Spring's Transactional; proxy mode may not intercept. |
 | SPRSEC001 | warning | Spring Security | anyRequest().permitAll() in modeled authorization lambda rooted in an HttpSecurity parameter. Public endpoints can be intended. |

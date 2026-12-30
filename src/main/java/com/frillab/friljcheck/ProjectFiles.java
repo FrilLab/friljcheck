@@ -12,8 +12,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 final class ProjectFiles {
-    private static final Set<String> EXCLUDED = Set.of(".git", ".gradle", ".idea", ".mvn", "build",
-            "target", "out", "node_modules", ".friljcheck", "generated");
+    private static final Set<String> EXCLUDED = Set.of(".git", ".gradle", ".idea", ".mvn",
+            "node_modules", ".friljcheck");
+    private static final Set<String> BUILD_OUTPUT = Set.of("build", "target", "out", "generated");
     private static final long MAX_BYTES = 4L * 1024 * 1024;
 
     static List<Path> discover(List<Path> roots, boolean javaOnly) throws IOException {
@@ -27,7 +28,9 @@ final class ProjectFiles {
             } else if (Files.isDirectory(root)) {
                 Files.walkFileTree(root, new SimpleFileVisitor<>() {
                     @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                        return !dir.equals(root) && EXCLUDED.contains(dir.getFileName().toString())
+                        if (dir.equals(root)) return FileVisitResult.CONTINUE;
+                        String name = dir.getFileName().toString();
+                        return EXCLUDED.contains(name) || (BUILD_OUTPUT.contains(name) && !insideSourceTree(dir))
                                 ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
                     }
                     @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
@@ -38,6 +41,14 @@ final class ProjectFiles {
             } else throw new IOException("Input does not exist or is not a regular file/directory: " + raw);
         }
         return new ArrayList<>(paths);
+    }
+
+    private static boolean insideSourceTree(Path directory) {
+        // A legitimate Java package can be named build/target/generated.
+        for (Path component : directory.getParent()) {
+            if (component.toString().equals("src")) return true;
+        }
+        return false;
     }
 
     private static boolean supported(Path file, boolean javaOnly) {
